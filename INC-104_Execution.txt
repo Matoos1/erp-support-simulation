@@ -1,0 +1,14 @@
+INC-104 | ERP stock reconciliation simulation
+Executed on 20 December 2026. Fictional data only; SQLite in memory.
+
+Original package: python3 demo.py
+[('RICE-05', 40, 40, 24), ('TEA-02', 25, 25, 0)]
+[('RICE-05', 'A01', 32, 20, -12), ('RICE-05', 'B04', 8, 20, 12)]
+[('T104', 'RICE-05', 'A01', 'B04', 12, '08:42', 'pending')]
+PASS | posted transfer blocked, two exceptions, recovery, replay blocked, total preserved, all bins match
+RICE-05, before: [('RICE-05', 'A01', 32, 20, -12), ('RICE-05', 'B04', 8, 20, 12)]
+RICE-05, after:  [('RICE-05', 'A01', 20, 20, 0), ('RICE-05', 'B04', 20, 20, 0)]
+Operational handoff: 24 cartons requested, 20 at A01. Dispatch must confirm whether four can be allocated from B04 and verify the pick.
+
+Negative control: synthetic transfer changed from 12 cartons to 11 in a separate copy.
+PASS | no matching pending transfer; recovery did not complete.

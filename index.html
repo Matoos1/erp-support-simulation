@@ -1,0 +1,27 @@
+<!doctype html><html lang=en-AU><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>INC-104 | ERP support</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw 5vw;max-width:1100px;background:#f5f5ee;color:#123633;font:17px/1.5 system-ui}header,nav,.grid{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #adbdb6}small,button,footer{font:bold 12px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(37px,6vw,70px);line-height:1.02;letter-spacing:-.05em;margin:18px 0}p{max-width:690px}article{background:#103b38;color:white;border-radius:18px;padding:clamp(16px,4vw,38px);margin:28px 0}button{border:0;border-radius:8px;background:#265651;color:white;padding:10px;cursor:pointer}button[aria-pressed=true]{background:#cefa87;color:#103b38}table{width:100%;border-collapse:collapse;text-align:right;margin:22px 0;font:16px/2.6 monospace}td,th{border-bottom:1px solid #456560}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#bad2cc}strong{color:#ffbb83}output{color:#cefa87}section{flex:1 1 240px;align-self:stretch;border-top:2px solid;padding-top:14px}summary{cursor:pointer;font-weight:bold}details{padding:16px 0}pre{overflow:auto}footer{margin:26px 0} @media(max-width:520px){table{font-size:13px}th{font-size:10px}body{font-size:16px}}
+</style>
+<header><b>ERP Support Simulation</b><small>IT portfolio / INC-104</small></header>
+<p><small>01 &nbsp; / &nbsp; ERP application support &nbsp; · &nbsp; Simulation</small></p>
+<h1>Two bins. One missing transfer.</h1>
+<p>A picker needs 24 cartons of rice. The ERP shows 32 at A01, but the picker finds only 20. Where did the other 12 go?</p>
+<article><nav><small>INC-104 / Stock check</small><div><button onclick="show(0)">Before</button> <button onclick="show(1)">After posting</button></div></nav>
+<table><thead><tr><th>SKU<th>Bin<th>ERP<th>Count<th>Δ</thead><tbody id=stock></tbody></table>
+<output id=result aria-live=polite></output></article>
+<div class=grid><section><small>01 / Investigate</small><h3>Check both locations</h3>Rice totals 40 cartons in both records. Grouping by SKU hides two opposite discrepancies. Compare each bin before adjusting stock.</section>
+<section><small>02 / Verify</small><h3>Trace scan T104</h3>At 08:42 a scanner recorded 12 cartons moving from A01 to B04. Posting was pending. A supervisor confirmed receipt and a recount in this scenario.</section>
+<section><small>03 / Resolve</small><h3>Post once, then recheck</h3>Posting T104 reconciles the records. A01 still has only 20 cartons. Ask dispatch to allocate four from B04 if eligible and confirm the pick.</section></div>
+<details><summary>View SQL for the bin check</summary><pre>SELECT sku, bin, erp, counted,
+       counted - erp AS variance
+FROM stock
+WHERE counted &lt;&gt; erp;</pre></details>
+<footer>SQLite / Python / Fictional data / AI-assisted project</footer>
+<script>
+const states=[[["RICE-05", "A01", 32, 20, -12], ["RICE-05", "B04", 8, 20, 12], ["TEA-02", "A02", 15, 15, 0], ["TEA-02", "B05", 10, 10, 0]], [["RICE-05", "A01", 20, 20, 0], ["RICE-05", "B04", 20, 20, 0], ["TEA-02", "A02", 15, 15, 0], ["TEA-02", "B05", 10, 10, 0]]]
+function show(i){
+document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+stock.innerHTML=states[i].map(([s,b,e,c,v])=>'<tr><td>'+s+'<td>'+b+'<td>'+e+'<td>'+c+'<td>'+(v?'<strong>'+(v>0?'+':'')+v+'</strong>':'0')).join('')
+result.textContent='65 cartons total · '+states[i].filter(r=>r[4]).length+' bin discrepancies · T104 '+(i?'posted':'pending')
+}show(0)
+</script></html>
